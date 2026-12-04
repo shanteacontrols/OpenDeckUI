@@ -1,0 +1,31 @@
+name: Release UI
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  release:
+    name: Create new release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Build desktop packages
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            set -e
+            make prod
+            make pkg PLATFORM=linux
+            make pkg PLATFORM=darwin ARCH=x64
+            make pkg PLATFORM=darwin ARCH=arm64
+            make pkg PLATFORM=win32
+      - name: Publish new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(date -u +%Y%m%d%H%M)
+          gh release create "$version" build/*.zip --target "$GITHUB_SHA" --title "$version" --notes ""

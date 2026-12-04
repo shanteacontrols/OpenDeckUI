@@ -24,7 +24,7 @@ prod:
 	@yarn build
 
 deploy: prod
-	@sh scripts/deploy.sh
+	@npx --yes wrangler@4.128.0 pages deploy dist --project-name opendeck-config --branch master
 
 pkg:
 	@mkdir -p $(BUILD_DIR_ELECTRON)

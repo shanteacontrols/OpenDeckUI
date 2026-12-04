@@ -111,7 +111,7 @@ This runs the Vite production build and writes the output to `dist/`.
 
 ## Deploying
 
-`make deploy` builds the site and pushes it to the `gh-pages` branch on `origin` using a temporary Git worktree. CI runs this target on pushes to `master`.
+Run `make deploy` in the dev container to build and upload the site to the `opendeck-configurator` Cloudflare Pages project. Use `master` as the Pages production branch. Wrangler reads `.env.local` from the repository root. This file is ignored by Git. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` there once, using a token with **Account → Cloudflare Pages → Edit** for your account.
 
 ## Packaging Offline Desktop Builds
 
