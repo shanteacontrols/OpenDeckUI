@@ -81,6 +81,9 @@ const getValidatorForDefinition = (definition: ISectionDefinition) => {
       break;
 
     case FormInputComponent.Input:
+      validators.push((value: number | string) =>
+        Number.isInteger(Number(value)) ? null : "Enter a whole number",
+      );
       if (definition.min !== undefined) {
         validators.push(minValue(definition.min));
       }

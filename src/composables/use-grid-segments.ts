@@ -64,7 +64,7 @@ export const useGridSegments = (
   );
 
   const outputCount = computed(
-    () => numberOfComponents.value[Block.Output] || 0,
+    () => numberOfComponents.value[Block.BasicOutput] || 0,
   );
 
   const touchScreenCount = computed(
@@ -136,7 +136,7 @@ export const useGridSegments = (
         }
         break;
 
-      case Block.Output:
+      case Block.BasicOutput:
         {
           // Segmentation to physical outputs and touchscreen.
           addSegment(

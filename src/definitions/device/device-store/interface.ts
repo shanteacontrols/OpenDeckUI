@@ -68,6 +68,7 @@ export type IDeviceState = {
   blessingError: string;
   activePreset: number;
   supportedPresetsCount: number;
+  stripMaxLength: number;
   numberOfComponents: Array<number>;
   unsupportedComponents: Record<number, Record<string, ControlDisableType>>; // block, key, type
   isSystemOperationRunning: boolean;

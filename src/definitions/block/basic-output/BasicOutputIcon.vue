@@ -20,6 +20,6 @@
 import { defineComponent } from "vue";
 
 export default defineComponent({
-  name: "IconOutput",
+  name: "IconBasicOutput",
 });
 </script>

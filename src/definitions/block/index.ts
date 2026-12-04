@@ -3,6 +3,7 @@ export * from "./switch";
 export * from "./i2c";
 export * from "./encoder";
 export * from "./global";
-export * from "./output";
+export * from "./basic-output";
 export * from "./touchscreen";
+export * from "./strips";
 export * from "./block-map";

@@ -60,6 +60,7 @@ export const defaultState: IDeviceState = {
   blessingError: (null as unknown) as string,
   activePreset: (null as unknown) as number,
   supportedPresetsCount: (null as unknown) as number,
+  stripMaxLength: 0,
   numberOfComponents: [] as Array<number>,
   unsupportedComponents,
   isSystemOperationRunning: false,

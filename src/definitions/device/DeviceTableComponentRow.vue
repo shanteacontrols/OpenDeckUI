@@ -48,7 +48,7 @@ export default defineComponent({
     },
     sections: {
       required: true,
-      type: Object,
+      type: Array,
     },
     highlight: {
       type: Number,

@@ -65,7 +65,7 @@ export default defineComponent({
     // Force vue to rerender when options change
     const keyHash = ref(String(props.value));
 
-    const optionsArray = computed<Array<IFormSelectOption>>(() => {
+    const allOptions = computed<Array<IFormSelectOption>>(() => {
       const opts =
       props.options && typeof props.options === "function"
         ? props.options()
@@ -76,12 +76,16 @@ export default defineComponent({
       return opts;
     });
 
+    const optionsArray = computed(() =>
+      allOptions.value.filter((opt) => !opt.displayOnly),
+    );
+
     const selectedIndex = computed(() =>
       optionsArray.value.findIndex((opt) => opt.value === props.value),
     );
 
     const selectedOption = computed(() =>
-      selectedIndex.value >= 0 ? optionsArray.value[selectedIndex.value] : null,
+      allOptions.value.find((opt) => opt.value === props.value),
     );
 
     const open = () => {

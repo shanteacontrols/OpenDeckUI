@@ -29,7 +29,7 @@ export const useDeviceTableView = (
   const showField = (sectionDef: ISectionDefinition, formData: any): boolean =>
     sectionDef && (!sectionDef.showIf || sectionDef.showIf(formData));
 
-  const loadData = async () => {
+  const loadData = async (keys?: string[]) => {
     // Old protocol doesn't support table view
     if (deviceStore.state.valueSize !== 2 || !tableViewActive.value) {
       return;
@@ -37,7 +37,10 @@ export const useDeviceTableView = (
 
     loading.value = true;
 
-    const fetchedValues = await deviceStore.actions.getSectionValues(block);
+    const fetchedValues = await deviceStore.actions.getSectionValues(
+      block,
+      keys,
+    );
     Object.keys(fetchedValues).forEach((key) => {
       fetchedValues[key].forEach((value: number, index: number) => {
         if (!columnViewData[index]) {
@@ -87,6 +90,13 @@ export const useDeviceTableView = (
 
   onMounted(() => loadData());
   watch([tableViewActive], () => tableViewActive.value && loadData());
+
+  if (block === Block.Strips) {
+    watch(
+      () => deviceStore.state.numberOfComponents[block],
+      () => loadData(["testColor"]),
+    );
+  }
 
   return {
     columnViewData,

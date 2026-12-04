@@ -1393,11 +1393,17 @@ const requestBoardInfo = async (): Promise<boolean> => {
   return isKnownBoard;
 };
 
-const loadDeviceInfoDetails = async (): Promise<void> => {
+const refreshComponentCounts = async (): Promise<void> => {
   await sendMessage({
     command: Request.GetNumberOfSupportedComponents,
-    handler: (numberOfComponents: array[]) => setInfo({ numberOfComponents }),
+    handler: (numberOfComponents: number[]) => setInfo({ numberOfComponents }),
   });
+};
+
+const loadDeviceInfoDetails = async (): Promise<void> => {
+  deviceState.numberOfComponents = [];
+  deviceState.stripMaxLength = 0;
+  await refreshComponentCounts();
 
   if (supportsPresetCountRequest(deviceState.firmwareVersion)) {
     await sendMessage({
@@ -1490,12 +1496,11 @@ const getMidiSequenceBlockDefinitions = (): MidiSequenceBlockDefinition[] => [
 ];
 
 const getComponentCount = (block: Block): number => {
-  // The component-count response order does not match the Block enum values.
-  const responseIndex = BlockMap[block].componentCountResponseIndex;
-  return deviceState.numberOfComponents[responseIndex] || 0;
+  return deviceState.numberOfComponents[block] || 0;
 };
 
 const readSettingValue = async (
+  block: Block,
   section: number,
   index: number,
 ): Promise<number> => {
@@ -1506,7 +1511,7 @@ const readSettingValue = async (
     handler: (response: number[]): void => {
       value = response[0];
     },
-    config: { block: Block.Global, section, index },
+    config: { block, section, index },
   });
 
   return value;
@@ -1577,10 +1582,12 @@ const loadMidiSequenceComponentConfig = async (): Promise<void> => {
     const [useGlobalChannel, globalChannel] = supportsGlobalChannelSettings()
       ? await Promise.all([
           readSettingValue(
+            Block.Global,
             globalSections.UseGlobalChannel.section,
             globalSections.UseGlobalChannel.settingIndex,
           ),
           readSettingValue(
+            Block.Global,
             globalSections.GlobalChannel.section,
             globalSections.GlobalChannel.settingIndex,
           ),
@@ -1812,6 +1819,10 @@ export const setComponentSectionValue = async (
       config,
     });
 
+    if (isActivePresetChange && getComponentCount(Block.Strips)) {
+      await refreshComponentCounts();
+    }
+
     // Preset changes replace all component values; ordinary writes can update
     // the matching cached value directly.
     if (
@@ -1876,6 +1887,19 @@ export const getSectionValues = async (
   return settings;
 };
 
+const loadStripMaxLength = async (): Promise<void> => {
+  const maxChainLengthIndex = 4;
+  const transport = deviceState.transport;
+  const maximum = await readSettingValue(
+    Block.Strips,
+    BlockMap[Block.Strips].sections.ChainLength.section,
+    maxChainLengthIndex,
+  );
+  if (deviceState.transport === transport) {
+    deviceState.stripMaxLength = maximum;
+  }
+};
+
 // Export
 
 export const deviceStoreActions = {
@@ -1903,6 +1927,7 @@ export const deviceStoreActions = {
   setConfigByteString,
   setComponentSectionValue,
   getSectionValues,
+  loadStripMaxLength,
   getFilteredSectionsForBlock,
 };
 

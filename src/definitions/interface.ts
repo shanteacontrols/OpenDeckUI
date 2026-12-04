@@ -5,6 +5,7 @@ type genericMethod = (value?: number) => void;
 export interface IFormSelectOption {
   value: number;
   text: string;
+  displayOnly?: boolean;
 }
 
 export enum FormInputComponent {
@@ -45,9 +46,10 @@ export enum Block {
   Switch = 1,
   Encoder = 2,
   Analog = 3,
-  Output = 4,
+  BasicOutput = 4,
   Display = 5,
-  Touchscreen = 6, // New
+  Touchscreen = 6,
+  Strips = 7,
 }
 
 export enum AnalogType {

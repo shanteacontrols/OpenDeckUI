@@ -1,5 +1,5 @@
 import { computed } from "vue";
-import { Block, BlockMap, ISectionDefinition } from "../definitions";
+import { Block, ISectionDefinition, SectionType } from "../definitions";
 import { deviceStore } from "../store";
 import { IViewSettingState } from "../definitions/device/device-store/state";
 
@@ -8,7 +8,7 @@ interface IViewSettings {
   indexRange: Computed<Array<number>>;
   pages: Computed<Array<number>>;
   pageSizes: Computed<Array<number>>;
-  sections: Dictionary<ISectionDefinition>;
+  sections: Computed<ISectionDefinition[]>;
   viewSetting: Computed<IViewSettingState>;
 }
 
@@ -44,7 +44,9 @@ export const useViewSettings = (block: Block): IViewSettings => {
     return items;
   });
 
-  const sections = computed(() => BlockMap[block].sections);
+  const sections = computed(() =>
+    deviceStore.actions.getFilteredSectionsForBlock(block, SectionType.Value),
+  );
 
   return {
     componentCount,

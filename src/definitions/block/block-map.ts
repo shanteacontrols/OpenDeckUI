@@ -1,28 +1,33 @@
-import {
-  Block,
-  SectionType,
-  IBlockDefinition,
-  SectionType,
-} from "../interface";
+import { Block, SectionType, IBlockDefinition } from "../interface";
 import {
   GlobalBlock,
   AnalogBlock,
   SwitchBlock,
   EncoderBlock,
-  OutputBlock,
+  BasicOutputBlock,
   DisplayBlock,
   TouchscreenBlock,
+  StripsBlock,
 } from "./index";
 
-export const BlockMap: Dictionary<IBlockDefinition> = {
-  [Block.Global]: GlobalBlock,
-  [Block.Analog]: AnalogBlock,
-  [Block.Switch]: SwitchBlock,
-  [Block.Encoder]: EncoderBlock,
-  [Block.Output]: OutputBlock,
-  [Block.Display]: DisplayBlock,
-  [Block.Touchscreen]: TouchscreenBlock,
-};
+export const DeviceBlocks = [
+  GlobalBlock,
+  SwitchBlock,
+  EncoderBlock,
+  AnalogBlock,
+  BasicOutputBlock,
+  StripsBlock,
+  DisplayBlock,
+  TouchscreenBlock,
+];
+
+export const BlockMap: Dictionary<IBlockDefinition> = DeviceBlocks.reduce(
+  (blocks, definition) => {
+    blocks[definition.block] = definition;
+    return blocks;
+  },
+  {},
+);
 
 // Combine routes for each block into a single array
 

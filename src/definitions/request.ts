@@ -133,7 +133,7 @@ export const requestDefinitions: Dictionary<IRequestDefinition> = {
       Object.values(BlockMap).forEach((blockDef: IBlockDefinition) => {
         if (blockDef.componentCountResponseIndex !== undefined) {
           componentCounts[blockDef.block] =
-            response[blockDef.componentCountResponseIndex];
+            response[blockDef.componentCountResponseIndex] || 0;
         }
       });
 

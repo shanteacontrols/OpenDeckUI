@@ -1,7 +1,7 @@
 <template>
   <div v-if="isConnected" class="device-nav">
     <DeviceNavItem
-      v-for="blockDef in Object.values(BlockMap)"
+      v-for="blockDef in visibleBlocks"
       :key="`block-${blockDef.block}`"
       class="item clearfix"
       :block="blockDef.block"
@@ -11,9 +11,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { computed, defineComponent } from "vue";
 import { deviceStoreMapped } from "../../store";
-import { BlockMap } from "../../definitions";
+import { Block, DeviceBlocks } from "../../definitions";
 
 import DeviceNavItem from "./DeviceNavItem.vue";
 
@@ -23,10 +23,15 @@ export default defineComponent({
     DeviceNavItem,
   },
   setup() {
-    const { outputId, isConnected } = deviceStoreMapped;
+    const { outputId, isConnected, numberOfComponents } = deviceStoreMapped;
 
     return {
-      BlockMap,
+      visibleBlocks: computed(() =>
+        DeviceBlocks.filter(
+          ({ block }) =>
+            block !== Block.Strips || numberOfComponents.value[block] > 0,
+        ),
+      ),
       isConnected,
       outputId,
     };
