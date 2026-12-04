@@ -1,1 +1,1 @@
-FROM ghcr.io/somemisopaste/wenv:c06a51106bc0f1a9b4d61c75e8be07af8d3c59d6
+FROM ghcr.io/somemisopaste/wenv:dd7a0154655c876f6c560d17dec2e3cdd0a13e96

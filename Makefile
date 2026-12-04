@@ -1,5 +1,4 @@
-# valid platform options: linux, win32, darwin
-# valid arch options: x64, arm64
+# Release packages: linux-x64, win32-x64, darwin-x64, darwin-arm64
 
 SRC_DIR            := $(realpath $(dir $(realpath $(lastword $(MAKEFILE_LIST)))))
 BUILD_DIR_YARN     := $(SRC_DIR)/dist
@@ -10,6 +9,12 @@ ELECTRON_VER       := 17.1.2
 APP_TITLE          := OpenDeckConfigurator
 PACKAGE_TITLE      := $(APP_TITLE)-$(PLATFORM)-$(ARCH)
 
+.PHONY: dev
+.PHONY: prod
+.PHONY: deploy
+.PHONY: pkg
+.PHONY: clean
+
 dev:
 	@yarn
 	@yarn dev
@@ -17,6 +22,9 @@ dev:
 prod:
 	@yarn
 	@yarn build
+
+deploy: prod
+	@sh scripts/deploy.sh
 
 pkg:
 	@mkdir -p $(BUILD_DIR_ELECTRON)
@@ -30,7 +38,3 @@ pkg:
 clean:
 	@echo Cleaning up.
 	@rm -rf $(BUILD_DIR_YARN)/ $(BUILD_DIR_ELECTRON)/
-
-#debugging
-print-%:
-	@echo '$($*)'

@@ -6,6 +6,7 @@
 - [Starting the Development Environment](#starting-the-development-environment)
 - [Running the UI from This Repository](#running-the-ui-from-this-repository)
 - [Building](#building)
+- [Deploying](#deploying)
 - [Packaging Offline Desktop Builds](#packaging-offline-desktop-builds)
 - [Cleaning](#cleaning)
 - [License](#license)
@@ -35,7 +36,7 @@ The firmware, hardware targets, and main documentation live in the main
 The configurator is available in two forms:
 
 - online at [config.shanteacontrols.com](https://config.shanteacontrols.com)
-- as offline desktop packages attached to releases
+- as offline desktop packages attached to [OpenDeck UI releases](https://github.com/shanteacontrols/OpenDeckUI/releases)
 
 Offline release packages are published per platform:
 
@@ -47,8 +48,8 @@ Offline release packages are published per platform:
 ## Relationship To Firmware Releases
 
 The configurator identifies supported boards by their OpenDeck target UID.
-For supported targets, it also knows the expected firmware release asset name
-used for update checks and download links.
+For boards that support firmware updates through the configurator, it also records
+the release asset name used for update checks and download links.
 
 Current firmware-update assets are expected to use the flattened release names
 produced by the main project release helper, for example:
@@ -59,7 +60,7 @@ produced by the main project release helper, for example:
 
 ## Prerequisites
 
-This project uses Yarn, Vite, Vue 3, and Electron. All the used tools are packaged in a Docker container.
+Local development and CI use the same dev container.
 
 The officially supported host environments are Ubuntu 22.04 and 24.04 with:
 
@@ -79,7 +80,7 @@ code .
 
 VSCode will offer to reopen the repository in the devcontainer. Choose `Reopen in Container`.
 
-The devcontainer is the supported development environment and contains Node.js, Yarn, Electron Packager, Wine, and the extra tools used by this repository.
+The pinned `wenv` image provides Node.js, Yarn, Electron Packager, and Wine. Yarn installs the project dependencies, including Vue and Vite.
 
 ## Running the UI from This Repository
 
@@ -89,7 +90,7 @@ From the repository root inside the devcontainer, run:
 make
 ```
 
-This installs dependencies if needed and starts the local development server.
+The default target, `make dev`, installs dependencies and starts the development server on port 3002.
 
 If you prefer the direct command, the equivalent is:
 
@@ -108,27 +109,29 @@ make prod
 
 This runs the Vite production build and writes the output to `dist/`.
 
+## Deploying
+
+`make deploy` builds the site and pushes it to the `gh-pages` branch on `origin` using a temporary Git worktree. CI runs this target on pushes to `master`.
+
 ## Packaging Offline Desktop Builds
 
-To package the Electron-based offline configurator:
+Run `make prod` once to build the web bundle, then run `make pkg` for each platform you need.
 
 ```sh
+make prod
 make pkg PLATFORM=linux
 make pkg PLATFORM=win32
 make pkg PLATFORM=darwin ARCH=x64
 make pkg PLATFORM=darwin ARCH=arm64
 ```
 
-The packaged zip archive is written to `build/`.
+Each command packages the bundle in `dist/` with the Electron runtime selected by `ELECTRON_VER` in the Makefile. The archive is written to `build/OpenDeckConfigurator-<platform>-<arch>.zip`. The defaults are `linux` and `x64`.
 
-These macOS release archives are packaged on Linux and are not signed or
-notarized. Apple Silicon support is therefore published as a separate
-`darwin-arm64` zip, and end users may still need to explicitly allow the app
-through macOS Gatekeeper.
+Use `darwin-x64` for Intel Macs and `darwin-arm64` for Apple Silicon. Both macOS builds are unsigned and lack notarization, so macOS may ask you to allow the app through Gatekeeper.
 
 ## Cleaning
 
-To remove generated build output:
+To remove the generated `dist/` and `build/` directories:
 
 ```sh
 make clean
