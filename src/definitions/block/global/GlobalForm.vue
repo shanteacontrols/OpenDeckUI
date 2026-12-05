@@ -202,35 +202,13 @@
                 Not supported on this device.
               </p>
             </div>
-            <div
-              v-show="showField(destination.port)"
+            <FormField
+              v-if="showField(destination.port)"
               class="osc-destination-port"
-            >
-              <label class="label">
-                Port
-                <small class="instructions">
-                  {{ destination.port.min }} - {{ destination.port.max }}
-                </small>
-              </label>
-              <div class="osc-port-input">
-                <FormInput
-                  :value="form[destination.port.key]"
-                  :min="destination.port.min"
-                  :max="destination.port.max"
-                  :name="destination.port.key"
-                  :disabled="!isConfigBlessed || isOscFieldDisabled(destination.port)"
-                  @changed="
-                    onOscSettingChange($event, destination.port, onSettingChange)
-                  "
-                />
-              </div>
-              <p
-                v-if="isOscFieldDisabled(destination.port)"
-                class="error-message text-red-500"
-              >
-                Not supported on this device.
-              </p>
-            </div>
+              :value="form[destination.port.key]"
+              :field-definition="destination.port"
+              @modified="onSettingChange"
+            />
           </div>
         </div>
         <div class="form-grid osc-settings-grid">
@@ -477,10 +455,6 @@ export default defineComponent({
 
 .osc-ipv4-inputs {
   @apply flex flex-wrap items-center gap-2;
-}
-
-.osc-port-input {
-  @apply mt-1;
 }
 
 .osc-settings-grid {
