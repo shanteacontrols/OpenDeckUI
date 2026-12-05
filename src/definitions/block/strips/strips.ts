@@ -63,6 +63,23 @@ export const StripsBlock: IBlockDefinition = {
         );
       },
     },
+    PixelFormat: {
+      block: Block.Strips,
+      key: "pixelFormat",
+      type: SectionType.Setting,
+      section: 1,
+      settingIndex: 5,
+      component: FormInputComponent.Select,
+      label: "Pixel format",
+      helpText: "Choose the channel order specified for your strip.",
+      options: [
+        { value: 0, text: "GRB" },
+        { value: 1, text: "RGB" },
+        { value: 2, text: "GRBW" },
+        { value: 3, text: "RGBW" },
+        { value: 4, text: "WRGB" },
+      ],
+    },
     PulseWithMidiClock: {
       block: Block.Strips,
       key: "pulseWithMidiClock",
