@@ -55,8 +55,8 @@ export const useGridSegments = (
       : null,
   );
 
-  const switchCount = computed(
-    () => numberOfComponents.value[Block.Switch] || 0,
+  const basicInputCount = computed(
+    () => numberOfComponents.value[Block.BasicInput] || 0,
   );
 
   const analogCount = computed(
@@ -75,9 +75,9 @@ export const useGridSegments = (
     const segments: GridSegment[] = [];
 
     switch (block.value) {
-      case Block.Switch:
+      case Block.BasicInput:
         {
-          // Segmentation to digital switches, analog inputs and touchscreen.
+          // Segmentation to digital inputs, analog inputs and touchscreen.
           if (
             firmwareVersion.value &&
             (semverLt(firmwareVersion.value, "5.4.0") ||
@@ -85,9 +85,9 @@ export const useGridSegments = (
           ) {
             addSegment(
               segments,
-              "Digital switches",
+              "Digital inputs",
               0,
-              switchCount.value -
+              basicInputCount.value -
                 analogCount.value -
                 touchScreenCount.value -
                 1,
@@ -97,8 +97,10 @@ export const useGridSegments = (
               addSegment(
                 segments,
                 "Analog inputs",
-                switchCount.value - analogCount.value - touchScreenCount.value,
-                switchCount.value - touchScreenCount.value - 1,
+                basicInputCount.value -
+                  analogCount.value -
+                  touchScreenCount.value,
+                basicInputCount.value - touchScreenCount.value - 1,
               );
             }
 
@@ -106,30 +108,30 @@ export const useGridSegments = (
               addSegment(
                 segments,
                 "Touchscreen",
-                switchCount.value - touchScreenCount.value,
-                switchCount.value - 1,
+                basicInputCount.value - touchScreenCount.value,
+                basicInputCount.value - 1,
               );
             }
           } else {
             addSegment(
               segments,
-              "Digital switches",
+              "Digital inputs",
               0,
-              switchCount.value - analogCount.value - 1,
+              basicInputCount.value - analogCount.value - 1,
             );
             addSegment(
               segments,
               "Analog inputs",
-              switchCount.value - analogCount.value,
-              switchCount.value - touchScreenCount.value - 1,
+              basicInputCount.value - analogCount.value,
+              basicInputCount.value - touchScreenCount.value - 1,
             );
 
             if (touchScreenCount.value > 0) {
               addSegment(
                 segments,
                 "Touchscreen",
-                switchCount.value - touchScreenCount.value,
-                switchCount.value - 1,
+                basicInputCount.value - touchScreenCount.value,
+                basicInputCount.value - 1,
               );
             }
           }

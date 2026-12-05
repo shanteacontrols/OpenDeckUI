@@ -2,7 +2,7 @@ import { Block, SectionType, IBlockDefinition } from "../interface";
 import {
   GlobalBlock,
   AnalogBlock,
-  SwitchBlock,
+  BasicInputBlock,
   EncoderBlock,
   BasicOutputBlock,
   DisplayBlock,
@@ -12,7 +12,7 @@ import {
 
 export const DeviceBlocks = [
   GlobalBlock,
-  SwitchBlock,
+  BasicInputBlock,
   EncoderBlock,
   AnalogBlock,
   BasicOutputBlock,

@@ -1,5 +1,5 @@
 export * from "./analog";
-export * from "./switch";
+export * from "./basic-input";
 export * from "./i2c";
 export * from "./encoder";
 export * from "./global";
