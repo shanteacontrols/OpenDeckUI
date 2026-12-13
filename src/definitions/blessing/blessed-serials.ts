@@ -374,4 +374,12 @@ export const blessedSerials: IBlessedSerialEntry[] = [
     signature:
       "vtqcI5mN2FVQ7Aps2xNq5Y1lXvR25/Z7ZVEmWwUbvX6htlnVFHRo4xKHZmgIXIKXS+9YUsX9LnsIKpH2Tk5UCw==",
   },
+  {
+    version: 1,
+    serialHash:
+      "71487DB8ACCD718F7D1C721EA0CB4655A7EAC8DE4A51C1413858DAF2D90854B8",
+    features: "config",
+    signature:
+      "+klZoBxD2PcwNIP3YqmZqF7geCTRFrGBem6wzER1potd9icyd0VOvSyHjZlczxx407CgRyeboFwJ1KQUhnF5BQ==",
+  },
 ];
