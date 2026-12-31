@@ -47,26 +47,9 @@
           <strong>{{ midiName(output.name) }}</strong>
           <Chevron type="right" aria-hidden="true" />
         </router-link>
-        <div v-if="!outputs.length">
-          <p class="device-status" role="status">
-            {{ usbStatus }}
-          </p>
-          <div
-            class="flex flex-wrap justify-center gap-4 border-t border-gray-700 pt-5 text-sm"
-          >
-            <router-link
-              :to="{
-                name: 'device-firmware-update',
-                params: { outputId: webUsbDfuVirtualOutputId },
-              }"
-            >
-              Update firmware via USB DFU
-            </router-link>
-            <router-link :to="{ name: 'device-flashing' }"
-              >Flash a new board</router-link
-            >
-          </div>
-        </div>
+        <p v-if="!outputs.length" class="device-status" role="status">
+          {{ usbStatus }}
+        </p>
       </template>
 
       <NetworkPicker
@@ -116,6 +99,23 @@
           </button>
         </template>
       </template>
+
+      <div
+        class="flex flex-wrap justify-center gap-4 mt-5 border-t border-gray-700 pt-5 text-sm"
+      >
+        <router-link
+          v-if="mode === 'usb' && !outputs.length"
+          :to="{
+            name: 'device-firmware-update',
+            params: { outputId: webUsbDfuVirtualOutputId },
+          }"
+        >
+          Update firmware via USB DFU
+        </router-link>
+        <router-link :to="{ name: 'device-flashing' }">
+          Flash a new board
+        </router-link>
+      </div>
     </main>
   </Hero>
 </template>
@@ -136,6 +136,7 @@ import { midiStoreMapped, deviceStoreMapped } from "../../store";
 import {
   connectOpenDeckNetworkEndpoint,
   OpenDeckNetworkEndpoint,
+  takeNetworkDfuTransport,
   webUsbDfuVirtualOutputId,
 } from "./device-store";
 
@@ -187,6 +188,7 @@ export default defineComponent({
     });
 
     onUnmounted(() => {
+      networkConnecting.value = false;
       midiStoreMapped.stopMidiConnectionWatcher();
     });
 
@@ -200,6 +202,13 @@ export default defineComponent({
       connectionFailed.value = false;
       try {
         const connection = await connectOpenDeckNetworkEndpoint(address);
+        // The user may have opened the flashing page during the probe.
+        if (!networkConnecting.value) {
+          if (connection?.endpoint === OpenDeckNetworkEndpoint.Dfu) {
+            takeNetworkDfuTransport(connection.outputId)?.close();
+          }
+          return;
+        }
         if (!connection) {
           connectionFailed.value = true;
           return;
