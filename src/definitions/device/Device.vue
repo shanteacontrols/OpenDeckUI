@@ -1,17 +1,30 @@
 <template>
-  <Hero v-if="isConnecting" custom="h-64 relative">
+  <Hero v-if="isConnecting && !showTransitionOverlay" custom="h-64 relative">
     <SpinnerOverlay />
   </Hero>
 
+  <Hero v-else-if="reconnectFailed" custom="h-64">
+    <div role="alert">
+      <p>{{ dfuError }}</p>
+      <router-link :to="{ name: 'home' }">Choose a device</router-link>
+    </div>
+  </Hero>
+
   <div v-else-if="hasVisibleSession" class="relative">
-    <DeviceNav v-if="isConnected && !isBootloaderMode" />
-    <DeviceBlessingStatus v-if="isConnected && !isBootloaderMode" />
-    <DeviceBlessingModal v-if="isConnected && !isBootloaderMode" />
-    <router-view></router-view>
+    <div :inert="showTransitionOverlay || null">
+      <DeviceNav
+        v-if="(isConnected || showTransitionOverlay) && !isBootloaderMode"
+      />
+      <DeviceBlessingStatus v-if="isConnected && !isBootloaderMode" />
+      <DeviceBlessingModal v-if="isConnected && !isBootloaderMode" />
+      <router-view :key="formKey" />
+    </div>
 
     <SpinnerOverlay
       v-if="showTransitionOverlay"
+      class="device-transition"
       fixed
+      role="status"
       :message="transitionMessage"
     />
 
@@ -40,7 +53,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted } from "vue";
+import { computed, defineComponent, onMounted, ref, watch } from "vue";
 import router from "../../router";
 import { logger } from "../../util";
 import { deviceStoreMapped } from "../../store";
@@ -72,7 +85,15 @@ export default defineComponent({
       isBootloaderMode,
       isFirmwareUpdateSupported,
       dfuState,
+      dfuError,
     } = deviceStoreMapped;
+
+    const reconnectFailed = computed(
+      () =>
+        router.currentRoute.value.name !== "device-firmware-update" &&
+        dfuState.value === DfuState.Error &&
+        !isConnected.value,
+    );
 
     const showTransitionOverlay = computed(
       () =>
@@ -87,6 +108,18 @@ export default defineComponent({
     const isReloadingFallback = computed(
       () => router.currentRoute.value.name !== "home",
     );
+
+    // Forms read their settings on mount. Keep the old form through retries,
+    // then read the board's new settings once after a successful reboot.
+    const formKey = ref(0);
+    watch(dfuState, (state, previous) => {
+      if (
+        previous === DfuState.WaitingForApplication &&
+        state === DfuState.Idle
+      ) {
+        formKey.value++;
+      }
+    });
 
     const transitionMessage = computed(() => {
       switch (dfuState.value) {
@@ -111,9 +144,7 @@ export default defineComponent({
           return;
         }
 
-        await connectDevice(
-          outputId,
-        );
+        await connectDevice(outputId);
         if (
           router.currentRoute.value.name === "device-firmware-update" &&
           !isBootloaderMode.value &&
@@ -145,6 +176,9 @@ export default defineComponent({
       isConnecting,
       isBootloaderMode,
       isReloadingFallback,
+      reconnectFailed,
+      dfuError,
+      formKey,
       showTransitionOverlay,
       transitionMessage,
       isSystemOperationRunning,
@@ -154,3 +188,10 @@ export default defineComponent({
   },
 });
 </script>
+
+<style scoped>
+.device-transition {
+  /* Cover the sticky device navigation and app header. */
+  z-index: 41;
+}
+</style>

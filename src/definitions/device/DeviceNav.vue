@@ -1,11 +1,11 @@
 <template>
-  <div v-if="isConnected" class="device-nav">
+  <div class="device-nav">
     <DeviceNavItem
       v-for="blockDef in visibleBlocks"
       :key="`block-${blockDef.block}`"
       class="item clearfix"
       :block="blockDef.block"
-      :params="{ outputId }"
+      :params="{ outputId: $route.params.outputId }"
     />
   </div>
 </template>
@@ -23,7 +23,7 @@ export default defineComponent({
     DeviceNavItem,
   },
   setup() {
-    const { outputId, isConnected, numberOfComponents } = deviceStoreMapped;
+    const { numberOfComponents } = deviceStoreMapped;
 
     return {
       visibleBlocks: computed(() =>
@@ -32,8 +32,6 @@ export default defineComponent({
             block !== Block.Strips || numberOfComponents.value[block] > 0,
         ),
       ),
-      isConnected,
-      outputId,
     };
   },
 });

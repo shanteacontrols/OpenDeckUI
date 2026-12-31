@@ -759,6 +759,20 @@ const waitForDfuTarget = async (
   appendDfuStatus("Waiting for DFU device permission or appearance");
 };
 
+const finishApplicationConnection = async (): Promise<void> => {
+  // Settings requests need an open connection. Keep the reboot overlay up
+  // until the board has also reported its capabilities and component counts.
+  deviceState.connectionState = DeviceConnectionState.Open;
+  deviceState.connectionPromise = (null as unknown) as Promise<any>;
+  await loadDeviceInfoDetails();
+
+  resetDfuState();
+  if (deviceState.transportType === SysExTransportType.Midi) {
+    startDeviceConnectionWatcher();
+  }
+  startDeviceHeartbeat();
+};
+
 export const connectDeviceStoreToInput = async (
   outputId: string,
 ): Promise<any> => {
@@ -818,7 +832,6 @@ export const connectDeviceStoreToInput = async (
     resetBlessingState();
 
     transport.onSysEx(handleSysExEvent);
-    resetDfuState();
     deviceState.lastApplicationOutputName = transport.name;
 
     await sendMessage({
@@ -837,12 +850,7 @@ export const connectDeviceStoreToInput = async (
     });
     const isKnownBoard = await requestBoardInfo();
     await requestAndVerifyBlessing(isKnownBoard);
-    deviceState.connectionState = DeviceConnectionState.Open;
-    deviceState.connectionPromise = (null as unknown) as Promise<any>;
-    startDeviceHeartbeat();
-
-    await loadDeviceInfoDetails();
-    return;
+    return finishApplicationConnection();
   }
 
   const matched = await midiStore.actions.matchInputOutput(outputId);
@@ -886,7 +894,6 @@ export const connectDeviceStoreToInput = async (
     return;
   }
 
-  resetDfuState();
   deviceState.lastApplicationOutputName = output.name;
 
   await sendMessage({
@@ -900,13 +907,7 @@ export const connectDeviceStoreToInput = async (
   });
   const isKnownBoard = await requestBoardInfo();
   await requestAndVerifyBlessing(isKnownBoard);
-  deviceState.connectionState = DeviceConnectionState.Open;
-  deviceState.connectionPromise = (null as unknown) as Promise<any>;
-  startDeviceConnectionWatcher();
-  startDeviceHeartbeat();
-
-  // These requests won't run until connection promise is finished
-  await loadDeviceInfoDetails();
+  return finishApplicationConnection();
 };
 
 const connectDevice = async (outputId: string): Promise<void> => {
@@ -1024,8 +1025,6 @@ const sendRebootRequest = async (
             outputId: currentOutputId,
           },
         };
-
-  resetDfuState();
 
   await router.replace({
     ...reconnectTarget,
