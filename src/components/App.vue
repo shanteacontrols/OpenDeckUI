@@ -143,6 +143,7 @@ import { defineComponent, computed, onMounted, onUnmounted } from "vue";
 import ConfirmPrompt from "./elements/ConfirmPrompt.vue";
 import { midiStoreMapped, deviceStoreMapped } from "../store";
 import router from "../router";
+import { logger } from "../util";
 import {
   DfuState,
   SysExTransportType,
@@ -196,7 +197,10 @@ export default defineComponent({
         !isWebConfigRoute.value,
     );
     const showMidiConnecting = computed(
-      () => !isWebConfigRoute.value && midiIsConnecting.value,
+      () =>
+        isDeviceRoute.value &&
+        !isWebConfigRoute.value &&
+        midiIsConnecting.value,
     );
     const showConnectionProblem = computed(
       () =>
@@ -240,7 +244,9 @@ export default defineComponent({
     });
 
     onMounted(() => {
-      midiStoreMapped.loadMidi();
+      midiStoreMapped.loadMidi().catch((error) => {
+        logger.error("Failed to load WebMidi", error);
+      });
     });
 
     onUnmounted(() => {

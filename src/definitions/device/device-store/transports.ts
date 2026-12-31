@@ -72,6 +72,12 @@ const normalizeWebSocketUrl = (address: string, path: string): string => {
   return `ws://${host}${normalizedPath}`;
 };
 
+export const getDeviceListUrl = (address: string): string => {
+  const url = new URL(normalizeWebSocketUrl(address, "/devices"));
+  url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+  return url.toString();
+};
+
 const normalizeWebConfigUrl = (address: string): string =>
   normalizeWebSocketUrl(address, "/config");
 

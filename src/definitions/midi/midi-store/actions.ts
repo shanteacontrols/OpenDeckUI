@@ -28,24 +28,17 @@ const connectionWatcher = async (): Promise<void> => {
       (r) => r.name === "device",
     );
 
-    if (isDevicePageOpen) {
+    if (
+      isDevicePageOpen ||
+      midiState.connectionState === MidiConnectionState.Unavailable
+    ) {
       return;
     }
 
-    if (!isConnected() && !isConnecting()) {
+    if (isConnected()) {
+      assignInputs();
+    } else if (!isConnecting()) {
       await loadMidi();
-    }
-
-    await assignInputs();
-
-    // If only one input is available, open it right away
-    if (midiState.outputs.length === 1) {
-      router.push({
-        name: "device",
-        params: {
-          outputId: midiState.outputs[0].id,
-        },
-      });
     }
   } catch (err) {
     logger.error("MIDI Connection watcher error", err);
@@ -63,17 +56,10 @@ const stopMidiConnectionWatcher = (): Promise<void> => {
   }
 };
 
-const getOpenDeckInputs = (): Array<Input> =>
-  WebMidi.inputs.filter(
-    (input: Input) =>
-      input.name.includes("OpenDeck") && !input.name.includes("OpenDeck DFU"),
-  );
-
-const getOpenDeckOutputs = (): Array<Output> =>
-  WebMidi.outputs.filter(
-    (output: Output) =>
-      output.name.includes("OpenDeck") && !output.name.includes("OpenDeck DFU"),
-  );
+const isOpenDeckPort = (port: Input | Output): boolean =>
+  port.state === "connected" &&
+  port.name.includes("OpenDeck") &&
+  !port.name.includes("OpenDeck DFU");
 
 const normalizedOpenDeckEndpointName = (name: string): string =>
   name
@@ -100,27 +86,15 @@ const dedupeOpenDeckOutputs = (outputs: Array<Output>): Array<Output> => {
   });
 };
 
-export const assignInputs = async (): Promise<void> => {
-  const inputs = getOpenDeckInputs();
-  const outputs = getOpenDeckOutputs();
-  const availableOutputs = [] as Array<Output>;
-
-  for (const output of outputs) {
-    const matchingInputs = inputs.filter(
-      (input: Input) => input.name === output.name,
-    );
-
-    if (!matchingInputs.length) {
-      continue;
-    }
-
-    try {
-      await pingOutput(output, matchingInputs);
-      availableOutputs.push(output);
-    } catch (error) {
-      // Ignore stale WebMIDI outputs which no longer answer OpenDeck handshake.
-    }
-  }
+export const assignInputs = (): void => {
+  // A handshake opens a USB configuration session and blocks network access.
+  // Only matchInputOutput should send it, after the user selects a board.
+  const inputs = WebMidi.inputs.filter(isOpenDeckPort);
+  const availableOutputs = WebMidi.outputs.filter(
+    (output) =>
+      isOpenDeckPort(output) &&
+      inputs.some((input) => input.name === output.name),
+  );
 
   midiState.inputs = inputs;
   midiState.outputs = dedupeOpenDeckOutputs(availableOutputs);
@@ -202,12 +176,7 @@ export const matchInputOutput = async (
     throw new Error(`Input not found for output: ${outputId}`);
   }
 
-  try {
-    return (await pingOutput(output, inputs)) as InputOutputMatch;
-  } catch (error) {
-    await assignInputs();
-    throw error;
-  }
+  return (await pingOutput(output, inputs)) as InputOutputMatch;
 };
 
 export const loadMidi = async (): Promise<void> => {
@@ -238,12 +207,12 @@ const newMidiLoadPromise = async (): Promise<void> =>
     }
 
     setConnectionState(MidiConnectionState.Pending);
-    WebMidi.enable(async function (error) {
+    WebMidi.enable(function (error) {
       if (error) {
-        logger.error("Failed to load WebMidi", error);
+        setConnectionState(MidiConnectionState.Unavailable);
         reject(error);
       } else {
-        await assignInputs();
+        assignInputs();
         setConnectionState(MidiConnectionState.Open);
         loadMidiPromise = (null as unknown) as Promise<void>;
         return resolve();
@@ -262,7 +231,7 @@ interface InputOutputMatch {
 
 export interface IMidiActions {
   loadMidi: () => Promise<void>;
-  assignInputs: () => Promise<void>;
+  assignInputs: () => void;
   findOutputById: (outputId: string) => Output | undefined;
   matchInputOutput: (outputId: string) => Promise<InputOutputMatch>;
   startMidiConnectionWatcher: () => void;

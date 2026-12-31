@@ -313,7 +313,7 @@ const navigateHome = async (): Promise<void> => {
 const handleHeartbeatFailure = async (error: unknown): Promise<void> => {
   logger.warn("Device heartbeat failed", error);
   disconnectCurrentMidiSession();
-  await midiStore.actions.assignInputs();
+  midiStore.actions.assignInputs();
   await navigateHome();
 };
 
@@ -927,7 +927,7 @@ const connectDevice = async (outputId: string): Promise<void> => {
   } catch (error) {
     logger.warn("Failed to connect to OpenDeck MIDI device", error);
     disconnectCurrentMidiSession();
-    await midiStore.actions.assignInputs();
+    midiStore.actions.assignInputs();
     await navigateHome();
     throw error;
   }
